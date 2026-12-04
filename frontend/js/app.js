@@ -6,6 +6,7 @@ const estado = {
   categorias: [],
   usuarios: [],
   prestamos: [],
+  administradores: [],
   filtroEstadoPrestamo: '',
   esAdmin: false,
 };
@@ -76,7 +77,7 @@ document.getElementById('tabs').addEventListener('click', (e) => {
   const vista = btn.dataset.view;
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(`view-${vista}`).classList.add('active');
-  if (vista === 'panel') cargarEstadisticas();
+  if (vista === 'panel') cargarPanel();
 });
 
 // ---------- modal genérico ----------
@@ -613,6 +614,14 @@ document.getElementById('grid-usuarios').addEventListener('click', async (e) => 
 // ============================================================
 // PANEL / ESTADÍSTICAS
 // ============================================================
+async function cargarPanel() {
+  try {
+    await Promise.all([cargarEstadisticas(), cargarAdministradores()]);
+  } catch (err) {
+    mostrarToast(err.message, 'error');
+  }
+}
+
 async function cargarEstadisticas() {
   const r = await api('/prestamos/estadisticas/resumen');
   const grid = document.getElementById('stat-grid');
@@ -639,6 +648,76 @@ async function cargarEstadisticas() {
     </div>
   `;
 }
+
+async function cargarAdministradores() {
+  estado.administradores = await api('/auth/administradores');
+  const grid = document.getElementById('grid-administradores');
+  const vacio = document.getElementById('administradores-vacio');
+
+  if (estado.administradores.length === 0) {
+    grid.innerHTML = '';
+    vacio.hidden = false;
+    return;
+  }
+
+  vacio.hidden = true;
+  grid.innerHTML = estado.administradores.map(administrador => `
+    <article class="category-card">
+      <div>
+        <h3>${escapeHtml(administrador.nombre_completo)}</h3>
+        <p>${escapeHtml(administrador.correo)}</p>
+        <p>Administrador desde ${formatearFecha(administrador.fecha_registro)}</p>
+      </div>
+    </article>
+  `).join('');
+}
+
+document.getElementById('btn-nuevo-administrador').addEventListener('click', () => {
+  abrirModal(`
+    <h2>Crear administrador</h2>
+    <p class="modal-sub">Nueva cuenta con acceso al panel</p>
+    <form id="form-administrador">
+      <div class="form-field">
+        <label for="a-nombre">Nombre completo</label>
+        <input id="a-nombre" required maxlength="120" autocomplete="name">
+      </div>
+      <div class="form-field">
+        <label for="a-correo">Correo</label>
+        <input id="a-correo" type="email" maxlength="254" required autocomplete="email">
+      </div>
+      <div class="form-field">
+        <label for="a-password">Contraseña (mínimo 12 caracteres)</label>
+        <input id="a-password" type="password" minlength="12" maxlength="72" required autocomplete="new-password">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelar-administrador">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById('cancelar-administrador').addEventListener('click', cerrarModal);
+  document.getElementById('form-administrador').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      nombre_completo: document.getElementById('a-nombre').value.trim(),
+      correo: document.getElementById('a-correo').value.trim(),
+      password: document.getElementById('a-password').value,
+    };
+
+    try {
+      await api('/auth/administradores', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      await cargarAdministradores();
+      cerrarModal();
+      mostrarToast('Cuenta de administrador creada.');
+    } catch (err) {
+      mostrarToast(err.message, 'error');
+    }
+  });
+});
 
 // ============================================================
 // AUTENTICACIÓN

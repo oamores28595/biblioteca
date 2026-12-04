@@ -192,7 +192,7 @@ input::placeholder, textarea::placeholder { color: var(--tinta-suave); opacity: 
 .libro-card {
   background: var(--papel-alto); border: 1px solid var(--linea); border-radius: 10px;
   padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--sombra);
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; height: 300px;
 }
 .libro-card::before {
   content: ""; position: absolute; top: 0; left: 0; width: 5px; height: 100%; background: var(--verde-800);
@@ -203,8 +203,14 @@ input::placeholder, textarea::placeholder { color: var(--tinta-suave); opacity: 
   font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--latón);
   text-transform: uppercase;
 }
-.libro-titulo { font-family: var(--f-display); font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--verde-950); margin: 0; }
-.libro-autor { font-size: 13.5px; color: var(--tinta-suave); margin: 0; }
+.libro-titulo {
+  font-family: var(--f-display); font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--verde-950); margin: 0;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.libro-autor {
+  font-size: 13.5px; color: var(--tinta-suave); margin: 0;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
 .libro-meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--linea); }
 .libro-categoria { font-size: 11.5px; color: var(--tinta-suave); background: rgba(53,81,63,0.1); padding: 3px 9px; border-radius: 999px; }
 .libro-stock { font-family: var(--f-mono); font-size: 12px; font-weight: 500; }
